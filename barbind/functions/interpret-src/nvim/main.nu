@@ -40,28 +40,20 @@ let specialKeyMap = [
     '|': 'Bar',
 };
 
-# because keys will be quoted in lua, need to escape '"'
+# because keys will be quoted in lua, need to escape '\' and '"'
 const escapeMap = {
+    '\': '\'
     '"': '\'
 }
 
 def transform []: string -> string {
-    let binding = $in | parseBinding;
-    let specialKey = $specialKeyMap | get $binding.key -o;
-    let doAngleBrackets = ($binding.modifiers | is-not-empty) or ($specialKey | is-not-empty);
-    let key = $specialKey | default {
-        let escapeChar = $escapeMap | get $binding.key -o;
-        $"($escapeChar)($binding.key)"
-    };
-    let bindBody = if ($binding.modifiers | is-not-empty) {
-        let modStr = $binding.modifiers
-        | each {|mod| $modMap | get $mod -o }
-        | str join '-';
-        $"($modStr)-($key)"
-    } else { $key };
-    if $doAngleBrackets {
-        $"<($bindBody)>"
+    let binding = $in | parseBinding $modMap $specialKeyMap $escapeMap;
+    $binding.modifiers
+    | append $binding.key
+    | str join '-'
+    | if ($binding.modifiers | is-not-empty) or $binding.isSpecialKey {
+        $"<($in)>"
     } else {
-        $bindBody
+        $in
     }
 }

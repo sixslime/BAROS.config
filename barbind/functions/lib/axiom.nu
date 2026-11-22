@@ -2,7 +2,11 @@
 export const bindingSeparator = ':';
 export const modifierDelimiter = '&';
 
-export def parseBinding []: string -> record<key: string, modifiers: list<string>> {
+export def parseBinding [
+    modMap: record,
+    specialKeyMap: record,
+    escapeMap: record,
+]: string -> record<key: string, modifiers: list<string>, isSpecialKey: bool> {
     let split = $in
     | split column -n 2 $bindingSeparator key modifiers
     | first;
@@ -13,7 +17,18 @@ export def parseBinding []: string -> record<key: string, modifiers: list<string
     } else {
         []
     }
-    { key: $key, modifiers: $modifiers }
+    | each {|rawMod|
+        $modMap | get $rawMod -o | default $rawMod
+    };
+    let specialKey = $specialKeyMap | get $key -o;
+    let isSpecialKey = specialKey != null;
+    let key = $specialKey | default $key;
+    let key = $escapeMap
+    | transpose target sequence
+    | reduce -f $key {|keyStr, escape|
+        $keyStr | str replace $escape.target $"($escape.sequence)($escape.target)" --all
+    };
+    { key: $key, modifiers: $modifiers, isSpecialKey: $isSpecialKey }
 }
 
 export def expressBinding []: record<key: string, modifiers: list<string>> -> string {
