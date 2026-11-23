@@ -31,8 +31,8 @@ local bind_groups = {
             ["@|~_insert_|"] = "i",
             ["@|~_delete_|"] = '"xx',
             ["@|~_command_|"] = ":",
-            ["@|~_up_:~-action-|"] = "<c-u>",
-            ["@|~_down_:~-action-|"] = "<c-d>",
+            ["@|~_up_:~-leader-|"] = "<c-u>",
+            ["@|~_down_:~-leader-|"] = "<c-d>",
         },
         unbindings = {
             'r'
