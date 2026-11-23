@@ -14,27 +14,27 @@ local split_uri = lousy.uri.split
 return {
     scroll = {
         up = {
-            desc = "Scroll the current page up.",
+            desc = "Scroll up.",
             func = function(w, m) w:scroll { yrel = -settings.get_setting("window.scroll_step") * (m.count or 1) } end,
         },
         down = {
-            desc = "Scroll the current page down.",
+            desc = "Scroll down.",
             func = function(w, m) w:scroll { yrel = settings.get_setting("window.scroll_step") * (m.count or 1) } end,
         },
         left = {
-            desc = "Scroll the current page left.",
+            desc = "Scroll left.",
             func = function(w, m) w:scroll { xrel = -settings.get_setting("window.scroll_step") * (m.count or 1) } end,
         },
         right = {
-            desc = "Scroll the current page right.",
+            desc = "Scroll right.",
             func = function(w, m) w:scroll { xrel = settings.get_setting("window.scroll_step") * (m.count or 1) } end,
         },
         page_up_halfie = {
-            desc = "Scroll the current page up a full screen.",
+            desc = "Scroll up a half screen, or `[count]` full screens.",
             func = function(w, m) w:scroll { ypagerel = -(m.count or 0.5) } end,
         },
         page_down_halfie = {
-            desc = "Scroll the current page down a full screen.",
+            desc = "Scroll down a half screen, or `[count]` full screens.",
             func = function(w, m) w:scroll { ypagerel = (m.count or 0.5) } end,
         },
         top = {
@@ -52,15 +52,15 @@ return {
     },
     zoom = {
         zoom_in = {
-            desc = "Zoom in to the current page.",
+            desc = "Zoom in.",
             func = function(w, m) w:zoom_in(settings.get_setting("window.zoom_step") * (m.count or 1)) end,
         },
         zoom_out = {
-            desc = "Zoom out from the current page.",
+            desc = "Zoom out.",
             func = function(w, m) w:zoom_out(settings.get_setting("window.zoom_step") * (m.count or 1)) end,
         },
         zoom_set = {
-            desc = "Zoom to a specific percentage when specifying a count, and reset the page zoom otherwise.",
+            desc = "Reset zoom level, or zoom to `[count]` percent.",
             func = function(w, m)
                 local zoom_level = m.count or settings.get_setting_for_view(w.view, "webview.zoom_level")
                 w:zoom_set(zoom_level / 100)
@@ -73,9 +73,19 @@ return {
                 desc = string.format("Enter `%s` mode.", mode_name),
                 func = function (w) w:set_mode(mode_name) end,
             }
-        end
+        end,
+        normal = {
+            desc = "Return to `normal` mode.",
+            func = function (w) w:set_prompt(); w:set_mode() end,
+        },
     },
     open = {
+        home_page = {
+            new_tab = {
+                desc = "Open home page. (New tab)",
+                func = function (w) w:new_tab(settings.get_setting("window.home_page")) end,
+            },
+        },
         input = {
             current_tab = {
                 desc = "Open URLs. (Overwrite tab)",
@@ -204,9 +214,52 @@ return {
                 func = function (w, m) w:goto_tab(m.count) end,
             },
         },
+        move = {
+            left = {
+                desc = "Move current tab left.",
+                func = function (w, m)
+                    w.tabs:reorder(w.view,
+                        (w.tabs:current() - m.count) % w.tabs:count())
+                end,
+                opts = {count=1},
+            },
+            right = {
+                desc = "Move current tab right.",
+                func = function (w, m)
+                    w.tabs:reorder(w.view,
+                        (w.tabs:current() + m.count) % w.tabs:count())
+                end,
+                opts = {count=1},
+            },
+        },
         close = {
             desc = "Close current tab.",
             func = function (w) w:close_tab() end,
+        },
+        duplicate = {
+            desc = "Duplicate current tab.",
+            func = function (w, m)
+                local params = {
+                    { session_state = w.view.session_state },
+                    { private = w.view.private, order = taborder.after_current }
+                }
+                for _=1,m.count do w:new_tab(unpack(params)) end
+            end,
+        opts = {count=1},
+        },
+        reload = {
+            desc = "Reload current tab.",
+            func = function (w) w:reload() end,
+        },
+        detach = {
+            desc = "Move current tab to a new window.",
+            func = function (w) window.new({w.view}) end,
         }
+    },
+    luakit = {
+        restart = {
+            desc = "Restart luakit (reloading configs).",
+            func = function (w) w:restart() end,
+        },
     }
 }

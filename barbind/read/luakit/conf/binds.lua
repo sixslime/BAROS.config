@@ -8,6 +8,13 @@ return {
         },
         binds = {
             { "@|~_command_|", actions.set.mode("command") },
+            { "@|~_insert_|", actions.set.mode("insert") },
+            { "@|~_new_|", actions.open.input.current_tab },
+            { "@|~_new_:~-alternate-|", actions.open.input.new_tab },
+            { "@|~_new_:~-action-|@|~_insert_|", actions.open.input_url_relative.current_tab },
+            { "@|~_new_:~-action-&~-alternate-|@|~_insert_|", actions.open.input_url_relative.new_tab },
+            { "@|~_new_:~-action-|@|~_copy_|", actions.open.clipboard.current_tab },
+            { "@|~_new_:~-action-&~-alternate-|@|~_copy_|", actions.open.clipboard.new_tab },
             { "@|~_down_|", actions.scroll.down },
             { "@|~_up_|", actions.scroll.up },
             { "@|~_left_|", actions.scroll.left },
@@ -21,10 +28,6 @@ return {
             { "@|~_zoom_:~-alternate-|", actions.zoom.zoom_out },
             { "@|~_zoom_:~-leader-|", actions.zoom.zoom_set },
             { "@|~_zoom_:~-leader-|", actions.zoom.zoom_set },
-            { "@|~_insert_|", actions.open.input.current_tab },
-            { "@|~_new_|", actions.open.input.new_tab },
-            { "@|~_insert_:~-alternate-|", actions.open.input_url_relative.current_tab },
-            { "@|~_new_:~-alternate-|", actions.open.input_url_relative.new_tab },
         }
     }
 }

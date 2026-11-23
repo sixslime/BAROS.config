@@ -8,19 +8,11 @@ local settings = require("settings")
 
 -- user config:
 local binds = require("conf.binds")
+local commands = require("conf.commands")
+require("conf.settings_conf")
 
 for _, group in ipairs(binds) do
     modes.add_binds(group.modes, group.binds)
 end
 
--- I think this is how this works?
-modes.add_cmds({
-    "normal"
-}, {
-    {
-        "COMMAND",
-        "DESC",
-        function()
-        end
-    }
-});
+modes.add_cmds(commands)
