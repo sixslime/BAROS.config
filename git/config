@@ -1,3 +1,6 @@
 [user]
 name = SixSlime
 email = ryan.mm.taylor@gmail.com
+
+[core]
+excludesfile = ~/.config/git/global_gitignore
